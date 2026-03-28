@@ -1,3 +1,3 @@
 # java_projekt
 
-Repo od projektu na zajecie Javy 
+Repo od projektu na zajecia Javy 
