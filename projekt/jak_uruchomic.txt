@@ -1,0 +1,4 @@
+
+Komendy kompilacji (z poziomu src):
+javac -cp ".;../lib/mysql-connector-j-9.6.0.jar" Main.java DataBaseConnection.java
+java -cp ".;../lib/mysql-connector-j-9.6.0.jar" Main
