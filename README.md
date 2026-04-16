@@ -1,3 +1,3 @@
 # java_projekt
 
-Repo dla projektu na zajecia Javy 
+Repozytorium dla projektu na zajecia Javy 
