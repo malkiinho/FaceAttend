@@ -1,3 +1,3 @@
-# java_projekt
+# FaceAttend – System Rejestracji Obecności
 
-Repozytorium dla projektu na zajecia Javy 
+Projekt „FaceAttend” to aplikacja desktopowa działająca lokalnie, której celem jest automatyczne rozpoznawanie twarzy studentów i rejestrowanie ich obecności na zajęciach z wykorzystaniem kamery. System przechwytuje obraz w czasie rzeczywistym, wykrywa twarze, a następnie porównuje je z wcześniej zapisanymi danymi biometrycznymi w bazie, aby zidentyfikować konkretne osoby. Po osiągnięciu odpowiedniego poziomu pewności rozpoznania automatycznie zapisuje obecność wraz z datą i godziną. Aplikacja umożliwia również dodawanie nowych studentów poprzez rejestrację ich twarzy, przechowywanie danych w relacyjnej bazie oraz generowanie statystyk frekwencji, takich jak procent obecności czy liczba nieobecności. Dodatkowo system przewiduje możliwość ręcznej korekty danych przez prowadzącego. Całość została zaprojektowana z myślą o wydajnym działaniu w czasie rzeczywistym, wysokiej skuteczności rozpoznawania oraz zachowaniu prywatności poprzez przetwarzanie wszystkich danych wyłącznie lokalnie, bez wykorzystania chmury.
