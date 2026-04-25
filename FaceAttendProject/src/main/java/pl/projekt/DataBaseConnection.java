@@ -1,3 +1,5 @@
+package pl.projekt;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -11,7 +13,7 @@ public class DataBaseConnection{
         String password = "DJMseLytESuFGzMglpzlubzKbKCMNZvj";
         try{
             conn = DriverManager.getConnection(url, username, password);
-            System.out.println("Connected successfully!");
+         //   System.out.println("Connected successfully!");
 
         }
         catch(SQLException e){
