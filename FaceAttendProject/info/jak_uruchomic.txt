@@ -1,0 +1,1 @@
+ja klikam RUN pod klasa main i dziala (w vs code)
