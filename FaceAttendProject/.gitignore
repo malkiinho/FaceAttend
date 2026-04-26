@@ -1,0 +1,6 @@
+# Folder z wynikami kompilacji
+target/
+out/
+
+# Pliki binarne
+*.class

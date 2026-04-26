@@ -41,18 +41,11 @@ public class Camera extends Application {
         // Ładowanie bibliotek natywnych OpenCV
         OpenCV.loadLocally();
 
-
-
-        // Inicjalizacja klasyfikatora - podaj ścieżkę do pliku XML
-        // Możesz użyć ścieżki bezwzględnej na początek, żeby uniknąć problemów
-        faceCascade = new CascadeClassifier("src/main/resources/haarcascade_frontalface_default.xml");
+        faceCascade = new CascadeClassifier("FaceAttendProject/src/main/resources/haarcascade_frontalface_default.xml");
 
         if (faceCascade.empty()) {
             System.err.println("BŁĄD: Nie znaleziono pliku klasyfikatora!");
         }
-
-
-
 
         // Przygotowanie elementu do wyświetlania obrazu
         currentFrame = new ImageView();
@@ -99,23 +92,28 @@ public class Camera extends Application {
         if (isCameraFound) {
             // Tworzymy zadanie pobierające klatki z kamery
             Runnable frameGrabber = () -> {
-                Mat frame = new Mat();
-                try{
-                    if (capture.read(frame)) {
-                        if (!frame.empty()) {
+                try {
+                    Mat frame = new Mat();
+                    try {
+                        if (capture.read(frame)) {
+                            if (!frame.empty()) {
 
-                            // Przekazujemy klatkę do metody, która dorysuje na niej kwadraty
-                            detectAndDrawRects(frame);
+                                // ZABEZPIECZENIE: Uruchom detekcję tylko jeśli XML się wgrał
+                                if (!faceCascade.empty()) {
+                                    detectAndDrawRects(frame);
+                                }
 
-                            // Konwersja formatu OpenCV (Mat) na format JavaFX (Image)
-                            Image imageToShow = mat2Image(frame);
-
-                            // Aktualizacja UI musi odbywać się w wątku JavaFX
-                            Platform.runLater(() -> currentFrame.setImage(imageToShow));
+                                Image imageToShow = mat2Image(frame);
+                                Platform.runLater(() -> currentFrame.setImage(imageToShow));
+                            }
                         }
+                    } finally {
+                        frame.release();
                     }
-                }finally {
-                    frame.release(); // Pamiętamy o zwalnianiu pamięci
+                } catch (Exception e) {
+                    // TERAZ ZOBACZYSZ BŁĄD W KONSOLI, JEŚLI COŚ PÓJDZIE NIE TAK
+                    System.err.println("Błąd podczas przetwarzania klatki: ");
+                    e.printStackTrace(); 
                 }
             };
 
