@@ -10,9 +10,18 @@ import javafx.stage.Stage;
 import nu.pattern.OpenCV;
 import org.opencv.core.Mat;
 import org.opencv.core.MatOfByte;
+import org.opencv.core.MatOfRect;
 import org.opencv.imgcodecs.Imgcodecs;
+import org.opencv.imgproc.Imgproc;
+import org.opencv.objdetect.CascadeClassifier;
 import org.opencv.videoio.VideoCapture;
 import org.opencv.videoio.Videoio;
+
+
+
+import org.opencv.core.Rect;
+import org.opencv.core.Scalar;
+import org.opencv.core.Size;
 
 import java.io.ByteArrayInputStream;
 import java.util.concurrent.Executors;
@@ -25,10 +34,25 @@ public class Camera extends Application {
     private ScheduledExecutorService timer;
     private ImageView currentFrame;
 
+    private CascadeClassifier faceCascade;
+
     @Override
     public void start(Stage primaryStage) {
         // Ładowanie bibliotek natywnych OpenCV
         OpenCV.loadLocally();
+
+
+
+        // Inicjalizacja klasyfikatora - podaj ścieżkę do pliku XML
+        // Możesz użyć ścieżki bezwzględnej na początek, żeby uniknąć problemów
+        faceCascade = new CascadeClassifier("src/main/resources/haarcascade_frontalface_default.xml");
+
+        if (faceCascade.empty()) {
+            System.err.println("BŁĄD: Nie znaleziono pliku klasyfikatora!");
+        }
+
+
+
 
         // Przygotowanie elementu do wyświetlania obrazu
         currentFrame = new ImageView();
@@ -70,18 +94,28 @@ public class Camera extends Application {
             }
         }
 
+
+        
         if (isCameraFound) {
             // Tworzymy zadanie pobierające klatki z kamery
             Runnable frameGrabber = () -> {
                 Mat frame = new Mat();
-                if (capture.read(frame)) {
-                    if (!frame.empty()) {
-                        // Konwersja formatu OpenCV (Mat) na format JavaFX (Image)
-                        Image imageToShow = mat2Image(frame);
+                try{
+                    if (capture.read(frame)) {
+                        if (!frame.empty()) {
 
-                        // Aktualizacja UI musi odbywać się w wątku JavaFX
-                        Platform.runLater(() -> currentFrame.setImage(imageToShow));
+                            // Przekazujemy klatkę do metody, która dorysuje na niej kwadraty
+                            detectAndDrawRects(frame);
+
+                            // Konwersja formatu OpenCV (Mat) na format JavaFX (Image)
+                            Image imageToShow = mat2Image(frame);
+
+                            // Aktualizacja UI musi odbywać się w wątku JavaFX
+                            Platform.runLater(() -> currentFrame.setImage(imageToShow));
+                        }
                     }
+                }finally {
+                    frame.release(); // Pamiętamy o zwalnianiu pamięci
                 }
             };
 
@@ -110,5 +144,28 @@ public class Camera extends Application {
         if (capture != null && capture.isOpened()) {
             capture.release();
         }
+    }
+
+
+    private void detectAndDrawRects(Mat frame) {
+        MatOfRect faces = new MatOfRect();
+        Mat grayFrame = new Mat();
+
+        // Zamiana na czarno-białe (OpenCV szybciej wykrywa twarze w skali szarości)
+        Imgproc.cvtColor(frame, grayFrame, Imgproc.COLOR_BGR2GRAY);
+        Imgproc.equalizeHist(grayFrame, grayFrame);
+
+        // Wykrywanie
+        faceCascade.detectMultiScale(grayFrame, faces, 1.1, 3, 0, new Size(150, 150), new Size());
+
+        // Rysowanie kwadratów na oryginalnej klatce (kolorowej)
+        Rect[] facesArray = faces.toArray();
+        for (Rect rect : facesArray) {
+            // Rysujemy zielony prostokąt (BGR: 0, 255, 0)
+            Imgproc.rectangle(frame, rect.tl(), rect.br(), new Scalar(0, 255, 0), 3);
+        }
+
+        grayFrame.release();
+        faces.release();
     }
 }
