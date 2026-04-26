@@ -1,4 +1,5 @@
 package pl.projekt;
+import javafx.application.Application;
 
 public class Main {
     public static void main(String[] args) {
@@ -20,8 +21,11 @@ public class Main {
             
         // Próba ponownego dodania (zablokowana przez INTERVAL 5 MINUTES)
         attendanceRepo.addAttendance(s1.getId());
-            
 
+
+        System.out.println("Inicjalizacja systemu FaceAttend...");
+        // Uruchomienie aplikacji JavaFX z klasą CameraApp
+        Application.launch(Camera.class, args);
     } 
 
 
