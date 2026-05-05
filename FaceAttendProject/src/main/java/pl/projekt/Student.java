@@ -1,19 +1,19 @@
 package pl.projekt;
 
 public class Student {
-    private int id;             // Klucz techniczny (tylko dla SQL)
-    private String studentIndex; // Klucz biznesowy (unikalny, dla ludzi i OpenCV)
+    private int id;              // Techniczne ID (SQL)
+    private String studentIndex; // Numer indeksu (OpenCV Folder Name)
     private String name;
     private String surname;
 
-    // Konstruktor do rejestracji nowego studenta
+    // Konstruktor do rejestracji
     public Student(String studentIndex, String name, String surname) {
         this.studentIndex = studentIndex;
         this.name = name;
         this.surname = surname;
     }
 
-    // Konstruktor używany przez bazę danych przy pobieraniu danych
+    // Konstruktor dla bazy danych (pobieranie danych)
     public Student(int id, String studentIndex, String name, String surname) {
         this.id = id;
         this.studentIndex = studentIndex;
@@ -30,6 +30,6 @@ public class Student {
 
     @Override
     public String toString() {
-        return "[" + studentIndex + "] " + name + " " + surname + " (System ID: " + id + ")";
+        return "[" + studentIndex + "] " + name + " " + surname;
     }
 }

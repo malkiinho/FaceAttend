@@ -8,9 +8,9 @@ public class DataBaseConnection{
 
     public static Connection connect(){
         Connection conn = null;
-        String url = "jdbc:mysql://gondola.proxy.rlwy.net:35729/railway"; 
+        String url = "jdbc:mysql://yamanote.proxy.rlwy.net:32591/railway"; 
         String username = "root";
-        String password = "DJMseLytESuFGzMglpzlubzKbKCMNZvj";
+        String password = "VdzWPvrCqXDhNtVXlfOWIyetApDBrdqe";
         try{
             conn = DriverManager.getConnection(url, username, password);
          //   System.out.println("Connected successfully!");

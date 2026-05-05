@@ -13,4 +13,5 @@ B. Tabela attendance (Historia obecności)
 3. arrival_time (TIMESTAMP): Dokładna data i godzina wykrycia twarzy.
 
 
-// zdjecia twarzy do openCV bedziemy chyba trzymac w folderach, a kluczem bedzie student_id/indeks (unikalne)
+
+
