@@ -52,4 +52,52 @@ public class AttendanceRepository {
             System.err.println("[DB Error] Błąd obecności: " + e.getMessage());
         }
     }
+
+// Metoda do czyszczenia dzisiejszych obecności z bazy
+    public void clearTodaysAttendance() {
+        String sql = "DELETE FROM attendance WHERE DATE(arrival_time) = CURRENT_DATE";
+        try (Connection conn = DataBaseConnection.connect();
+             Statement stmt = conn.createStatement()) {
+            int rowsAffected = stmt.executeUpdate(sql);
+            System.out.println("[DB] Usunięto dzisiejsze obecności. Ilość rekordów: " + rowsAffected);
+        } catch (SQLException e) {
+            System.err.println("[DB Error] Błąd usuwania obecności: " + e.getMessage());
+        }
+    }
+
+    public java.util.List<Integer> getTodaysAttendanceIds() {
+        java.util.List<Integer> ids = new java.util.ArrayList<>();
+        String sql = "SELECT student_id FROM attendance WHERE DATE(arrival_time) = CURRENT_DATE";
+        try (Connection conn = DataBaseConnection.connect();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            while (rs.next()) {
+                ids.add(rs.getInt("student_id"));
+            }
+        } catch (SQLException e) {
+            System.err.println("[DB Error] Błąd pobierania obecności z dzisiaj: " + e.getMessage());
+        }
+        return ids;
+    }
+
+    public java.util.List<String> getTodaysAttendanceLog() {
+        java.util.List<String> log = new java.util.ArrayList<>();
+        String sql = "SELECT s.name, s.surname, a.arrival_time " +
+                     "FROM attendance a JOIN students s ON a.student_id = s.id " +
+                     "WHERE DATE(a.arrival_time) = CURRENT_DATE " +
+                     "ORDER BY a.arrival_time DESC";
+        try (Connection conn = DataBaseConnection.connect();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            while (rs.next()) {
+                java.sql.Timestamp ts = rs.getTimestamp("arrival_time");
+                String time = new java.text.SimpleDateFormat("HH:mm:ss").format(ts);
+                String entry = "✅ " + rs.getString("name") + " " + rs.getString("surname") + " (" + time + ")";
+                log.add(entry);
+            }
+        } catch (SQLException e) {
+            System.err.println("[DB Error] Błąd pobierania logów obecności: " + e.getMessage());
+        }
+        return log;
+    }
 }

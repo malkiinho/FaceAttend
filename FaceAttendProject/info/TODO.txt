@@ -3,6 +3,4 @@
 
 
 # TO DO
-// cos z student_id jest zjebane z wyswietlaniem, trzeba sprawdzic takie rzeczy jak blokada ponownego zapisu tej samej osoby (warunek == zielony kwadrat)
-// ZAMYSL TO HASH MAPA studentCache (w FaceRecognizer) gdzie kluczem jest indeks ale cos jest zjebane w findAllAsMap() albo na etapie FaceRecognizer / FaceVisualizer  
-// zrobic zapisywanie do tabeli obecnosci ale to zostawiamy na koniec pracy nad projektem 
+//

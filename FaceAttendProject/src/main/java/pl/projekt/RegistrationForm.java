@@ -72,7 +72,7 @@ public class RegistrationForm extends VBox {
 
         // 3. Uruchomienie sesji nagrywania twarzy przez FaceRecorder
         // Przekazujemy callback (lambdę), która zaktualizuje UI
-        cameraApp.getFaceRecorder().startSession(newStudent, progress -> {
+        cameraApp.getFaceRecorder().startSession(newStudent, (progress, message) -> {
 
             Platform.runLater(() -> {
                 progressBar.setProgress(progress);
@@ -80,7 +80,7 @@ public class RegistrationForm extends VBox {
                     statusLabel.setText("Status: Zakończono i zapisano w SQL!");
                     clearFields();
                 } else {
-                    statusLabel.setText("Status: Zapisywanie zdjęć...");
+                    statusLabel.setText("Status: " + message);
                 }
             });
         });

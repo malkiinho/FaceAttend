@@ -7,7 +7,14 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.scene.control.ListView;
+import javafx.scene.control.Label;
+import javafx.collections.ObservableList;
+import javafx.collections.FXCollections;
+import javafx.scene.control.TabPane;
+import javafx.scene.control.Tab;
 
 import org.opencv.core.Mat;
 import org.opencv.core.MatOfByte;
@@ -34,6 +41,12 @@ public class Camera extends Application {
     private FaceRecognizer faceRecognizer;
     private FaceVisualizer faceVisualizer;
     private StudentRepository studentRepo;
+    private AttendanceManager attendanceManager;
+    private StatisticsPanel statsPanel;
+
+// UI
+    private ListView<String> attendanceList = new ListView<>();
+    private ObservableList<String> attendanceItems = FXCollections.observableArrayList();
 
     @Override
     public void start(Stage stage) {
@@ -56,6 +69,21 @@ public class Camera extends Application {
         this.registrationForm = new RegistrationForm(this);
         this.faceVisualizer = new FaceVisualizer();
 
+    // Menedżer obecności aktualizujący listę na GUI
+        attendanceList.setItems(attendanceItems);
+        this.attendanceManager = new AttendanceManager(message -> {
+            Platform.runLater(() -> {
+                attendanceItems.add(0, message);
+                if (statsPanel != null) {
+                    statsPanel.refreshChart();
+                }
+            });
+        });
+
+        // Załaduj dzisiejsze logi z bazy do listy przy starcie
+        java.util.List<String> todaysLog = attendanceManager.getAttendanceRepo().getTodaysAttendanceLog();
+        attendanceItems.addAll(todaysLog);
+
     // 3. Budowa interfejsu (BorderPane)
         BorderPane root = new BorderPane();
 
@@ -66,11 +94,43 @@ public class Camera extends Application {
         cameraPane.setStyle("-fx-background-color: #2c3e50;");
         root.setCenter(cameraPane);
 
-    // Prawa strona: Formularz rejestracji
-        root.setRight(registrationForm);
+    // Prawa strona: Zakładki
+        TabPane rightTabs = new TabPane();
+        Tab tabReg = new Tab("Rejestracja", registrationForm);
+        tabReg.setClosable(false);
+        
+        StudentManagerPanel managerPanel = new StudentManagerPanel(this, studentRepo);
+        Tab tabMgr = new Tab("Zarządzanie", managerPanel);
+        tabMgr.setClosable(false);
+        
+        rightTabs.getTabs().addAll(tabReg, tabMgr);
+        root.setRight(rightTabs);
+
+    // Lewa strona: Lista obecności
+        VBox leftPane = new VBox(10);
+        leftPane.setPadding(new javafx.geometry.Insets(10));
+        leftPane.setStyle("-fx-background-color: #f8f9fa; -fx-border-color: #dee2e6; -fx-border-width: 0 1 0 0;");
+        Label listTitle = new Label("Dzisiejsze obecności");
+        listTitle.setStyle("-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #333;");
+        attendanceList.setPrefWidth(250);
+        
+        javafx.scene.control.Button btnClearAttendance = new javafx.scene.control.Button("Wyczyść dzisiejsze obecności");
+        btnClearAttendance.setMaxWidth(Double.MAX_VALUE);
+        btnClearAttendance.setStyle("-fx-background-color: #dc3545; -fx-text-fill: white; -fx-cursor: hand;");
+        btnClearAttendance.setOnAction(e -> {
+            attendanceManager.getAttendanceRepo().clearTodaysAttendance();
+            attendanceManager.clearCache();
+            attendanceItems.clear();
+            if (statsPanel != null) statsPanel.refreshChart();
+        });
+
+        statsPanel = new StatisticsPanel(studentRepo, attendanceManager);
+
+        leftPane.getChildren().addAll(listTitle, attendanceList, btnClearAttendance, statsPanel);
+        root.setLeft(leftPane);
 
     // 4. Konfiguracja i wyświetlenie okna
-        Scene scene = new Scene(root, 950, 600);
+        Scene scene = new Scene(root, 1150, 600);
 
         stage.setScene(scene);
         stage.setTitle("FaceAttend - System Zarządzania Obecnością");
@@ -110,7 +170,10 @@ public class Camera extends Application {
 
         // 3. RYSOWANIE I REPOZNAWANIE (FaceProcessor)
         // Ta klasa sama "poprosi" recognizera o sprawdzenie twarzy
-                faceVisualizer.processFrame(frame, faces, faceRecognizer);
+                java.util.List<Student> recognized = faceVisualizer.processFrame(frame, faces, faceRecognizer);
+
+        // 3.5. AKTUALIZACJA OBECNOŚCI
+                attendanceManager.processDetections(recognized);
 
                 // KROK 4: Konwersja Mat -> Image i wyświetlenie w GUI
                 Image imageToShow = mat2Image(frame);
@@ -143,6 +206,13 @@ public class Camera extends Application {
      */
     public FaceRecorder getFaceRecorder() {
         return faceRecorder;
+    }
+
+    /**
+     * Getter pozwalający panelom na dostęp do rozpoznawacza
+     */
+    public FaceRecognizer getFaceRecognizer() {
+        return faceRecognizer;
     }
 
     @Override

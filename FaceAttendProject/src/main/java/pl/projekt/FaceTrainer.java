@@ -33,7 +33,9 @@ public class FaceTrainer {
                         Mat img = Imgcodecs.imread(photo.getAbsolutePath(), Imgcodecs.IMREAD_GRAYSCALE);
 
                         if (!img.empty()) {
-                            images.add(img);
+                            Mat resizedImg = new Mat();
+                            org.opencv.imgproc.Imgproc.resize(img, resizedImg, new org.opencv.core.Size(100, 100));
+                            images.add(resizedImg);
                             labels.add(studentIndex);
                         }
                     }

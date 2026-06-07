@@ -15,7 +15,7 @@ public class FaceRecognizer {
     private final String modelPath = "FaceAttendProject/src/main/resources/model.xml";
 
 // UPDATE 1
-    private Map<Integer, String> studentCache = new HashMap<>();
+    private Map<Integer, Student> studentCache = new HashMap<>();
     private StudentRepository studentRepo = new StudentRepository();
 //
 
@@ -39,7 +39,15 @@ public class FaceRecognizer {
     public String getStudentDisplayLabel(int predictedId) {
         if (predictedId == -1) return "Nieznany";
     // Pobieramy imię/indeks z naszej mapy w RAM, a nie z SQL bezpośrednio
-        return studentCache.getOrDefault(predictedId, "Błąd ID: " + predictedId);
+        Student s = studentCache.get(predictedId);
+        if (s != null) {
+            return s.getName() + " (" + s.getStudentIndex() + ")";
+        }
+        return "Błąd ID: " + predictedId;
+    }
+
+    public Student getStudent(int predictedId) {
+        return studentCache.get(predictedId);
     }
 //
 
@@ -48,7 +56,8 @@ public class FaceRecognizer {
         File file = new File(modelPath);
 
         if (file.exists()) {
-            recognizer.read(modelPath);
+            this.recognizer = LBPHFaceRecognizer.create(); // Wymuszamy utworzenie nowej instancji żeby na pewno zapomnieć stare wagi
+            this.recognizer.read(modelPath);
             isModelLoaded = true;
             System.out.println("[RECOGNIZER] Model załadowany pomyślnie.");
         } else {
@@ -75,7 +84,9 @@ public class FaceRecognizer {
 
     // Konwersja do skali szarości (LBPH tego wymaga)
     // Jeśli faceROI jest już w szarości, można pominąć
-        recognizer.predict(grayFace, label, confidence);
+        Mat resizedFace = new Mat();
+        Imgproc.resize(grayFace, resizedFace, new org.opencv.core.Size(100, 100)); // wymuszenie identycznego rozmiaru 100x100
+        recognizer.predict(resizedFace, label, confidence);
 
     // Confidence w LBPH: im mniejszy wynik, tym większe podobieństwo.
         if (confidence[0] < 75.0) {

@@ -6,7 +6,7 @@ import org.opencv.core.Rect;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 
 public class FaceRecorder {
     private final SavePhotosService savePhoto = new SavePhotosService();
@@ -14,10 +14,11 @@ public class FaceRecorder {
     private final StudentRepository studentRepo;
     private Student currentStudent;
     private int photosToTake = 0;
-    private int totalPhotos = 15; // ilosc zdjec do zrobienia
+    private int totalPhotos = 30; // ilosc zdjec do zrobienia
+    private long lastPhotoTime = 0; // ostatni czas zrobienia zdjecia do rate-limitu
 
 // Callback do aktualizacji GUI (paska postępu)
-    private Consumer<Double> progressCallback;
+    private BiConsumer<Double, String> progressCallback;
 
     public FaceRecorder(StudentRepository studentRepo, FaceRecognizer faceRecognizer) {
         this.studentRepo = studentRepo;
@@ -25,10 +26,11 @@ public class FaceRecorder {
     }
 
 // student - student wprowadzony w RegistrationForm
-    public void startSession(Student student, Consumer<Double> onProgress) {
+    public void startSession(Student student, BiConsumer<Double, String> onProgress) {
         this.currentStudent = student;
         this.photosToTake = totalPhotos;
         this.progressCallback = onProgress;
+        this.lastPhotoTime = 0;
     }
 
     /**
@@ -59,6 +61,13 @@ public class FaceRecorder {
         // 3. Z nieznanych twarzy wybierz największą (najbliższą)
             Rect bestRect = findLargestInList(unknownFaces);
 
+        // 3. Sprawdzamy czas (opóźnienie między zdjęciami 200ms)
+            long currentTime = System.currentTimeMillis();
+            if (currentTime - lastPhotoTime < 200) {
+                return;
+            }
+            lastPhotoTime = currentTime;
+
             if (bestRect != null) {
             // 2. Wycinamy tylko tę wybraną twarz
                 Mat faceROI = frame.submat(bestRect);
@@ -66,11 +75,17 @@ public class FaceRecorder {
             // 3. Zapisujemy zdjęcie
                 savePhoto.saveFace(faceROI, currentStudent.getStudentIndex(), photosToTake);
 
-            // 4. Aktualizacja postępu
+            // 4. Aktualizacja postępu i powiadomień
                 photosToTake--;
                 if (progressCallback != null) {
                     double progress = (double) (totalPhotos - photosToTake) / totalPhotos;
-                    progressCallback.accept(progress);
+                    String message = "Patrz prosto w kamerę...";
+                    if (photosToTake <= 20 && photosToTake > 10) {
+                        message = "Lekko obróć głowę w LEWO...";
+                    } else if (photosToTake <= 10 && photosToTake > 0) {
+                        message = "Lekko obróć głowę w PRAWO...";
+                    }
+                    progressCallback.accept(progress, message);
                 }
     
             // 5. Finalizacja w bazie po 15 zdjęciach
