@@ -66,11 +66,8 @@ public class FaceRecognizer {
         }
     }
 
-    /**
-
-     * Zwraca ID studenta lub -1, jeśli nie rozpoznano
-
-     */
+    // Zwraca ID studenta lub -1, jeśli nie rozpoznano
+     
     public int predict(Mat faceROI) {
 
         if (!isModelLoaded) return -1;
@@ -82,16 +79,20 @@ public class FaceRecognizer {
         int[] label = new int[1];
         double[] confidence = new double[1];
 
-    // Konwersja do skali szarości (LBPH tego wymaga)
-    // Jeśli faceROI jest już w szarości, można pominąć
+    // Konwersja do skali szarości
         Mat resizedFace = new Mat();
         Imgproc.resize(grayFace, resizedFace, new org.opencv.core.Size(100, 100)); // wymuszenie identycznego rozmiaru 100x100
         recognizer.predict(resizedFace, label, confidence);
 
     // Confidence w LBPH: im mniejszy wynik, tym większe podobieństwo.
+        int predictedStudent = -1;
         if (confidence[0] < 75.0) {
-            return label[0];
+            predictedStudent = label[0];
         }
-        return -1;  
+        
+        grayFace.release();
+        resizedFace.release();
+        
+        return predictedStudent;  
     }
 }

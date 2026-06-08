@@ -16,6 +16,8 @@ import javafx.collections.FXCollections;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.Tab;
 
+import java.util.List;
+
 import org.opencv.core.Mat;
 import org.opencv.core.MatOfByte;
 import org.opencv.core.MatOfRect;
@@ -34,7 +36,7 @@ public class Camera extends Application {
     private ScheduledExecutorService timer;
     private ImageView view = new ImageView();
 
-// Moduły logiczne (Twoje osobne klasy)
+// Moduły
     private FaceDetector faceDetector;
     private FaceRecorder faceRecorder;
     private RegistrationForm registrationForm;
@@ -55,17 +57,13 @@ public class Camera extends Application {
         this.studentRepo = new StudentRepository();
         this.studentRepo.initTable();
 
-// 2. Inicjalizacja modułów logicznych
-    // FaceDetector nie potrzebuje bazy, tylko algorytmów
+// 2. Inicjalizacja modułów 
         this.faceDetector = new FaceDetector();
 
-    //FaceRecognizerService
         this.faceRecognizer = new FaceRecognizer();
 
-    // FaceRecorder MUSI dostać repozytorium, by móc zapisać studenta na końcu sesji
         this.faceRecorder = new FaceRecorder(studentRepo, faceRecognizer);
 
-    // RegistrationForm dostaje 'this' (kamerę) oraz repozytorium (do sprawdzania indeksu)
         this.registrationForm = new RegistrationForm(this);
         this.faceVisualizer = new FaceVisualizer();
 
@@ -81,20 +79,20 @@ public class Camera extends Application {
         });
 
         // Załaduj dzisiejsze logi z bazy do listy przy starcie
-        java.util.List<String> todaysLog = attendanceManager.getAttendanceRepo().getTodaysAttendanceLog();
+        List<String> todaysLog = attendanceManager.getAttendanceRepo().getTodaysAttendanceLog();
         attendanceItems.addAll(todaysLog);
 
-    // 3. Budowa interfejsu (BorderPane)
+    // Budowa interfejsu
         BorderPane root = new BorderPane();
 
-    // Środek: Podgląd kamery
+    // Podgląd kamery
         view.setPreserveRatio(true);
         view.setFitWidth(600);
         StackPane cameraPane = new StackPane(view);
         cameraPane.setStyle("-fx-background-color: #2c3e50;");
         root.setCenter(cameraPane);
 
-    // Prawa strona: Zakładki
+    // Zakładki
         TabPane rightTabs = new TabPane();
         Tab tabReg = new Tab("Rejestracja", registrationForm);
         tabReg.setClosable(false);
@@ -106,7 +104,7 @@ public class Camera extends Application {
         rightTabs.getTabs().addAll(tabReg, tabMgr);
         root.setRight(rightTabs);
 
-    // Lewa strona: Lista obecności
+    // Lista obecności
         VBox leftPane = new VBox(10);
         leftPane.setPadding(new javafx.geometry.Insets(10));
         leftPane.setStyle("-fx-background-color: #f8f9fa; -fx-border-color: #dee2e6; -fx-border-width: 0 1 0 0;");
@@ -129,7 +127,7 @@ public class Camera extends Application {
         leftPane.getChildren().addAll(listTitle, attendanceList, btnClearAttendance, statsPanel);
         root.setLeft(leftPane);
 
-    // 4. Konfiguracja i wyświetlenie okna
+    // Konfiguracja i wyświetlenie okna
         Scene scene = new Scene(root, 1150, 600);
 
         stage.setScene(scene);
@@ -139,7 +137,7 @@ public class Camera extends Application {
         stage.setOnCloseRequest(e -> stop());
         stage.show();
 
-        // 5. Uruchomienie strumienia wideo
+        // Uruchomienie strumienia wideo
         startCamera();
     }
 
@@ -147,7 +145,6 @@ public class Camera extends Application {
         capture = new VideoCapture(0); // 0 to domyślna kamera
 
         if (capture.isOpened()) {
-        // Timer uruchamia metodę grabFrame co 33ms (~30 FPS)
             timer = Executors.newSingleThreadScheduledExecutor();
             timer.scheduleAtFixedRate(this::grabFrame, 0, 33, TimeUnit.MILLISECONDS);
             System.out.println("Kamera uruchomiona.");
@@ -161,39 +158,36 @@ public class Camera extends Application {
 
         try {
             if (capture.read(frame) && !frame.empty()) {
-             // KROK 1: Wykrywanie twarzy (zwraca listę znalezionych pozycji)
+             //Wykrywanie twarzy (zwraca listę znalezionych pozycji)
                 MatOfRect faces = faceDetector.detectFaces(frame);
 
-            // KROK 2: Przetworzenie przez Recorder
-                // (On sam sprawdza czy trwa sesja i czy zapisać zdjęcie)
+            // Przetworzenie przez Recorder
                 faceRecorder.process(frame, faces);
 
         // 3. RYSOWANIE I REPOZNAWANIE (FaceProcessor)
         // Ta klasa sama "poprosi" recognizera o sprawdzenie twarzy
-                java.util.List<Student> recognized = faceVisualizer.processFrame(frame, faces, faceRecognizer);
+                List<Student> recognized = faceVisualizer.processFrame(frame, faces, faceRecognizer);
 
-        // 3.5. AKTUALIZACJA OBECNOŚCI
+        //  AKTUALIZACJA OBECNOŚCI
                 attendanceManager.processDetections(recognized);
 
-                // KROK 4: Konwersja Mat -> Image i wyświetlenie w GUI
+                //Konwersja Mat do Image i wyświetlenie w GUI
                 Image imageToShow = mat2Image(frame);
                 Platform.runLater(() -> view.setImage(imageToShow));
 
-                // Zwolnienie pamięci obiektu faces
                 faces.release();
             }
 
         } catch (Exception e) {
             System.err.println("Błąd podczas przetwarzania klatki: " + e.getMessage());
         } finally {
-            // Bardzo ważne: zwalniamy klatkę z pamięci natywnej
             frame.release();
         }
     }
 
-    /**
-     * Konwertuje macierz OpenCV (Mat) na format zrozumiały dla JavaFX (Image)
-     */
+    
+    // Konwertuje macierz OpenCV (Mat) na format zrozumiały dla JavaFX (Image)
+    
     private Image mat2Image(Mat frame) {
         MatOfByte buffer = new MatOfByte();
     // Używamy .jpg dla lepszej wydajności transmisji wideo
@@ -201,16 +195,11 @@ public class Camera extends Application {
         return new Image(new ByteArrayInputStream(buffer.toArray()));
     }
 
-    /**
-     * Getter pozwalający formularzowi na dostęp do rekordera
-     */
+    // Gettery
     public FaceRecorder getFaceRecorder() {
         return faceRecorder;
     }
 
-    /**
-     * Getter pozwalający panelom na dostęp do rozpoznawacza
-     */
     public FaceRecognizer getFaceRecognizer() {
         return faceRecognizer;
     }

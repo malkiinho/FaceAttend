@@ -1,9 +1,12 @@
 package pl.projekt;
 
 import java.sql.*;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.List;
 
 public class AttendanceRepository {
-// Metoda tworząca tabelę obecności z kaskadowym usuwaniem
+// Metoda tworząca tabelę obecności
     public void initTable() {
         String sql = "CREATE TABLE IF NOT EXISTS attendance ("
                    + " id INT AUTO_INCREMENT PRIMARY KEY,"
@@ -25,7 +28,7 @@ public class AttendanceRepository {
 
 // Metoda zapisująca nową obecność
     public void addAttendance(int studentId) {
-    // Sprawdzamy, czy student już dzisiaj "odbił" kartę
+
         String checkSql = "SELECT id FROM attendance WHERE student_id = ? " + "AND DATE(arrival_time) = CURRENT_DATE";
 
         String insertSql = "INSERT INTO attendance (student_id) VALUES (?)";
@@ -65,8 +68,8 @@ public class AttendanceRepository {
         }
     }
 
-    public java.util.List<Integer> getTodaysAttendanceIds() {
-        java.util.List<Integer> ids = new java.util.ArrayList<>();
+    public List<Integer> getTodaysAttendanceIds() {
+        List<Integer> ids = new ArrayList<>();
         String sql = "SELECT student_id FROM attendance WHERE DATE(arrival_time) = CURRENT_DATE";
         try (Connection conn = DataBaseConnection.connect();
              Statement stmt = conn.createStatement();
@@ -80,8 +83,8 @@ public class AttendanceRepository {
         return ids;
     }
 
-    public java.util.List<String> getTodaysAttendanceLog() {
-        java.util.List<String> log = new java.util.ArrayList<>();
+    public List<String> getTodaysAttendanceLog() {
+        List<String> log = new ArrayList<>();
         String sql = "SELECT s.name, s.surname, a.arrival_time " +
                      "FROM attendance a JOIN students s ON a.student_id = s.id " +
                      "WHERE DATE(a.arrival_time) = CURRENT_DATE " +
@@ -90,8 +93,8 @@ public class AttendanceRepository {
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
-                java.sql.Timestamp ts = rs.getTimestamp("arrival_time");
-                String time = new java.text.SimpleDateFormat("HH:mm:ss").format(ts);
+                Timestamp ts = rs.getTimestamp("arrival_time");
+                String time = new SimpleDateFormat("HH:mm:ss").format(ts);
                 String entry = "✅ " + rs.getString("name") + " " + rs.getString("surname") + " (" + time + ")";
                 log.add(entry);
             }

@@ -7,6 +7,7 @@ import javafx.geometry.Insets;
 import javafx.scene.chart.PieChart;
 import javafx.scene.layout.VBox;
 
+// Klasa odpowiadająca za wyświetlanie wykresu kołowego statystyk obecności
 public class StatisticsPanel extends VBox {
 
     private PieChart pieChart;
@@ -16,6 +17,7 @@ public class StatisticsPanel extends VBox {
     private StudentRepository studentRepo;
     private AttendanceManager attendanceManager;
 
+    // Konstruktor inicjujący panel z wykresem
     public StatisticsPanel(StudentRepository studentRepo, AttendanceManager attendanceManager) {
         this.studentRepo = studentRepo;
         this.attendanceManager = attendanceManager;
@@ -39,6 +41,7 @@ public class StatisticsPanel extends VBox {
         refreshChart();
     }
 
+    // Metoda odświeżająca dane na wykresie kołowym
     public void refreshChart() {
         Platform.runLater(() -> {
             int totalStudents = studentRepo.findAll().size();

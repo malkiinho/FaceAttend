@@ -1,8 +1,8 @@
 package pl.projekt;
 
 public class Student {
-    private int id;              // Techniczne ID (SQL)
-    private String studentIndex; // Numer indeksu (OpenCV Folder Name)
+    private int id;              // ID (SQL)
+    private String studentIndex; // Numer indeksu 
     private String name;
     private String surname;
 

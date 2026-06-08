@@ -10,11 +10,8 @@ public class DataCleanupService {
     private static final String TRAINING_PATH = "FaceAttendProject/data/training";
     private static final String MODEL_PATH = "FaceAttendProject/src/main/resources/model.xml";
 
-    /**
+    // Główna metoda czyszcząca wszystko: DB, zdjęcia i model XML.
 
-     * Główna metoda czyszcząca wszystko: DB, zdjęcia i model XML.
-
-     */
     public static void clearAllData() {
         System.out.println("[CLEANUP] Rozpoczynam procedurę pełnego resetu danych...");
 

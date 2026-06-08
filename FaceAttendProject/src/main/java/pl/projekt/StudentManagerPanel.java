@@ -11,6 +11,8 @@ import javafx.scene.layout.VBox;
 
 import java.util.List;
 
+// Klasa reprezentująca panel boczny z zakładką "Zarządzanie", umożliwiający edycję (imienia/nazwiska) 
+// oraz usuwanie studentów z bazy i systemu.
 public class StudentManagerPanel extends VBox {
 
     private TableView<Student> table;
@@ -18,6 +20,7 @@ public class StudentManagerPanel extends VBox {
     private StudentRepository studentRepo;
     private Camera camera;
 
+    // Konstruktor inicjujący cały panel boczny oraz połączenia z bazą
     public StudentManagerPanel(Camera camera, StudentRepository studentRepo) {
         this.camera = camera;
         this.studentRepo = studentRepo;
@@ -35,7 +38,7 @@ public class StudentManagerPanel extends VBox {
         table.setEditable(true);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         
-        // Kolumna Indeks (tylko do odczytu z uwagi na strukturę folderów)
+        // Kolumna Indeks (tylko do odczytu)
         TableColumn<Student, String> indexCol = new TableColumn<>("Indeks");
         indexCol.setCellValueFactory(new PropertyValueFactory<>("studentIndex"));
         
@@ -83,12 +86,14 @@ public class StudentManagerPanel extends VBox {
         loadData();
     }
 
+    // Metoda ładująca aktualną listę studentów z bazy do tabeli
     public void loadData() {
         List<Student> dbStudents = studentRepo.findAll();
         studentList = FXCollections.observableArrayList(dbStudents);
         table.setItems(studentList);
     }
 
+    // Metoda usuwająca zaznaczonego studenta
     private void deleteSelected() {
         Student selected = table.getSelectionModel().getSelectedItem();
         if (selected != null) {
@@ -96,20 +101,17 @@ public class StudentManagerPanel extends VBox {
             Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
             alert.setTitle("Potwierdzenie usunięcia");
             alert.setHeaderText("Usunąć ucznia " + selected.getName() + " " + selected.getSurname() + "?");
-            alert.setContentText("Spowoduje to usunięcie z bazy, utratę zdjęć i przetrenowanie modelu AI na nowo.");
+            alert.setContentText("Spowoduje to usunięcie z bazy, utratę zdjęć i przetrenowanie modelu na nowo.");
             
             alert.showAndWait().ifPresent(response -> {
                 if (response == ButtonType.OK) {
                     studentRepo.deleteStudent(selected.getId(), selected.getStudentIndex());
                     studentList.remove(selected);
                     
-                    // Przetrenuj model i odśwież pamięć RAM
-                    System.out.println("[AI] Retrenowanie po usunięciu...");
+                    System.out.println("Retrenowanie po usunięciu...");
                     new FaceTrainer().trainModel();
                     camera.getFaceRecognizer().loadModel();
                     
-                    // Odświeżenie interfejsu (np. wykresów) załatwiamy przez zewnętrzne wywołania lub załadowanie wykresu 
-                    // To dodamy w komponencie nadrzędnym (Camera).
                 }
             });
         }

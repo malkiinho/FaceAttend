@@ -17,7 +17,7 @@ public class FaceRecorder {
     private int totalPhotos = 30; // ilosc zdjec do zrobienia
     private long lastPhotoTime = 0; // ostatni czas zrobienia zdjecia do rate-limitu
 
-// Callback do aktualizacji GUI (paska postępu)
+// Callback do aktualizacji paska postępu
     private BiConsumer<Double, String> progressCallback;
 
     public FaceRecorder(StudentRepository studentRepo, FaceRecognizer faceRecognizer) {
@@ -33,11 +33,8 @@ public class FaceRecorder {
         this.lastPhotoTime = 0;
     }
 
-    /**
+    // robi okreslona ilosc zdjec za pomoca SavePhotosService, a na koncu wywoluje metode add() z StudentRepository
 
-     * robi okreslona ilosc zdjec za pomoca SavePhotosService, a na koncu wywoluje metode add() z StudentRepository
-
-     */
     public void process(Mat frame, MatOfRect faces) {
     // Sprawdzamy czy nagrywanie trwa i czy w ogóle są jakieś twarze
         if (photosToTake > 0 && !faces.empty()) {
@@ -55,13 +52,13 @@ public class FaceRecorder {
                 }
             }
 
-        // 2. Jeśli nie ma żadnych nowych twarzy, nic nie rób
+        //  Jeśli nie ma żadnych nowych twarzy, nic nie rób
             if (unknownFaces.isEmpty()) return;
 
-        // 3. Z nieznanych twarzy wybierz największą (najbliższą)
+        // Z nieznanych twarzy wybierz największą (najbliższą)
             Rect bestRect = findLargestInList(unknownFaces);
 
-        // 3. Sprawdzamy czas (opóźnienie między zdjęciami 200ms)
+        // Sprawdzamy czas (opóźnienie między zdjęciami 200ms)
             long currentTime = System.currentTimeMillis();
             if (currentTime - lastPhotoTime < 200) {
                 return;
@@ -69,13 +66,13 @@ public class FaceRecorder {
             lastPhotoTime = currentTime;
 
             if (bestRect != null) {
-            // 2. Wycinamy tylko tę wybraną twarz
+            // Wycinamy tylko tę wybraną twarz
                 Mat faceROI = frame.submat(bestRect);
 
-            // 3. Zapisujemy zdjęcie
+            // Zapisujemy zdjęcie
                 savePhoto.saveFace(faceROI, currentStudent.getStudentIndex(), photosToTake);
 
-            // 4. Aktualizacja postępu i powiadomień
+            // Aktualizacja postępu i powiadomień
                 photosToTake--;
                 if (progressCallback != null) {
                     double progress = (double) (totalPhotos - photosToTake) / totalPhotos;
@@ -88,7 +85,7 @@ public class FaceRecorder {
                     progressCallback.accept(progress, message);
                 }
     
-            // 5. Finalizacja w bazie po 15 zdjęciach
+            // Finalizacja 
                 if (photosToTake == 0) {
                     studentRepo.add(currentStudent);
                     new FaceTrainer().trainModel(); // od razu trenujemy model po dodaniu nowej twarzy
@@ -103,11 +100,9 @@ public class FaceRecorder {
         }
     }
 
-/**
 
- * Pomocnicza metoda szukająca największego prostokąta (najbliższej twarzy)
+// Pomocnicza metoda szukająca największego prostokąta (najbliższej twarzy)
 
- */
     private Rect findLargestInList(List<Rect> faces) {
         Rect largest = null;
         for (Rect rect : faces) {
@@ -118,61 +113,3 @@ public class FaceRecorder {
         return largest;
     }
 }
-
-/*
-
-public void process(Mat frame, MatOfRect faces) {
-    // Sprawdzamy czy nagrywanie trwa i czy w ogóle są jakieś twarze
-        if (photosToTake > 0 && !faces.empty()) {
-
-            // 1. Filtrujemy listę: zostawiamy tylko twarze, których NIE MA w bazie
-            List<Rect> unknownFaces = new ArrayList<>();
-            for (Rect rect : faces.toArray()) {
-                Mat faceROI = frame.submat(rect);
-                int id = faceRecognizer.predict(faceROI); // Sprawdzamy czy znamy tę twarz
-                faceROI.release();
-
-                if (id == -1) { // -1 oznacza twarz nieznaną
-                    unknownFaces.add(rect);
-                }
-            }
-
-            // 2. Jeśli nie ma żadnych nowych twarzy, nic nie rób
-            if (unknownFaces.isEmpty()) return;
-
-            // 3. Z nieznanych twarzy wybierz największą (najbliższą)
-            Rect bestRect = findLargestInList(unknownFaces);
-            
-            if (bestRect != null) {
-                // 2. Wycinamy tylko tę wybraną twarz
-                Mat faceROI = frame.submat(bestRect);
-
-                // 3. Zapisujemy zdjęcie
-                //savePhoto.saveFace(faceROI, currentStudent.getStudentIndex(), photosToTake);
-                savePhoto.saveFace(faceROI, currentStudent.getId(), photosToTake);
-
-                // 4. Aktualizacja postępu
-                photosToTake--;
-                if (progressCallback != null) {
-                    double progress = (double) (totalPhotos - photosToTake) / totalPhotos;
-                    progressCallback.accept(progress);
-                }
-
-                // 5. Finalizacja w bazie po 15 zdjęciach
-                if (photosToTake == 0) {
-                    //zmiana
-                  //  studentRepo.add(currentStudent);
-                    new FaceTrainer().trainModel(); // od razu trenujemy model po dodaniu nowej twarzy
-                    faceRecognizer.loadModel(); //odswiezamy modul rozpoznawania studentow
-//
-                    faceRecognizer.refreshStudentCache();
-//
-                    System.out.println("[RECORDER] Rejestracja zakończona dla: " + currentStudent.getName());
-                }
-
-                faceROI.release();
-            }
-        }
-    }
-
-*/

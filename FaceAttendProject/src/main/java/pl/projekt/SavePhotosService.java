@@ -12,7 +12,7 @@ public class SavePhotosService{
         File folder = new File(BASE_PATH + index);
         if (!folder.exists()) folder.mkdirs();
 
-    // Zapisujemy jako JPG (szybciej)
+    // Zapisujemy jako JPG 
         String fileName = String.format("%s%s/face_%d.jpg", BASE_PATH, index, count);
         Imgcodecs.imwrite(fileName, face);
     }

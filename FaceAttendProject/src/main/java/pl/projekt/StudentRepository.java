@@ -165,7 +165,7 @@ public class StudentRepository {
         }
     }
 
-    // UPDATE 1
+    // 
     public Map<Integer, Student> findAllAsMap() {
         Map<Integer, Student> students = new HashMap<>();
         String query = "SELECT id, name, surname, student_index FROM students";
@@ -193,7 +193,7 @@ public class StudentRepository {
         return students;
     }
 
-    // UPDATE 2: CRUD
+    // 
     public void deleteStudent(int id, String studentIndex) {
         String sql = "DELETE FROM students WHERE id = ?";
         try (Connection conn = DataBaseConnection.connect();

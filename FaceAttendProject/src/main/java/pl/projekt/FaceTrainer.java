@@ -45,6 +45,14 @@ public class FaceTrainer {
 
         if (images.isEmpty()) {
             System.out.println("[TRAINER] Nie znaleziono żadnych zdjęć do treningu.");
+            
+            // Zniszczenie starego modelu, skoro nie mamy w systemie żadnych twarzy
+            File modelFile = new File("FaceAttendProject/src/main/resources/model.xml");
+            if (modelFile.exists()) {
+                if (modelFile.delete()) {
+                    System.out.println("[TRAINER] Usunięto stary model (brak użytkowników).");
+                }
+            }
             return;
         }
 
@@ -58,10 +66,10 @@ public class FaceTrainer {
         System.out.println("[TRAINER] Rozpoczynam trening na " + images.size() + " zdjęciach...");
         recognizer.train(images, labelsMat);
 
-    // Zapisujemy efekt pracy do pliku
-        File output = new File("data");
+        
+     //   File output = new File("data");
 
-        if (!output.exists()) output.mkdir();
+      //  if (!output.exists()) output.mkdir();
 
         recognizer.save("FaceAttendProject/src/main/resources/model.xml");
         System.out.println("[TRAINER] Trening zakończony! Model zapisany w resources/model.xml");

@@ -2,13 +2,15 @@ package pl.projekt;
 
 import org.opencv.core.*;
 import org.opencv.imgproc.Imgproc;
+import java.util.List;
+import java.util.ArrayList;
 
 public class FaceVisualizer {
     private static final Scalar COLOR_KNOWN = new Scalar(0, 255, 0);   // Zielony (BGR)
     private static final Scalar COLOR_UNKNOWN = new Scalar(0, 0, 255); // Czerwony (BGR)
 
-    public java.util.List<Student> processFrame(Mat frame, MatOfRect faces, FaceRecognizer recognizer) {
-        java.util.List<Student> recognizedInFrame = new java.util.ArrayList<>();
+    public List<Student> processFrame(Mat frame, MatOfRect faces, FaceRecognizer recognizer) {
+        List<Student> recognizedInFrame = new ArrayList<>();
 
         if (faces.empty()) return recognizedInFrame;
 

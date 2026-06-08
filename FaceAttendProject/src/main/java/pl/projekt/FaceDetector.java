@@ -17,11 +17,8 @@ public class FaceDetector {
         }
     }
 
-    /**
+    // Zwraca wszystkie twarze na obrazie
 
-     * Zwraca wszystkie twarze na obrazie
-
-     */
     public MatOfRect detectFaces(Mat inputFrame) {
 
         Mat grayFrame = new Mat();
@@ -33,7 +30,7 @@ public class FaceDetector {
         Imgproc.cvtColor(inputFrame, grayFrame, Imgproc.COLOR_BGR2GRAY);
         Imgproc.equalizeHist(grayFrame, grayFrame);
 
-    // Detekcja (skala 1.3 dla szybkości)
+    // Detekcja (skala 1.3)
         int minFaceSize = Math.round(grayFrame.rows() * 0.15f);
         faceCascade.detectMultiScale(grayFrame, faces, 1.3, 3,
         Objdetect.CASCADE_SCALE_IMAGE, new Size(minFaceSize, minFaceSize), new Size());
