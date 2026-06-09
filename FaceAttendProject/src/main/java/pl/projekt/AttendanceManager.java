@@ -21,8 +21,14 @@ public class AttendanceManager {
     // Callback do GUI, gdy obecność zostanie dodana (zwraca pełne dane String np. imię i godzinę)
     private Consumer<String> onAttendanceMarked;
 
-    // Konstruktor inicjujący menedżera oraz ładujący obecności z bazy
+    // Konstruktor główny używany przez aplikację
     public AttendanceManager(Consumer<String> onAttendanceMarked) {
+        this(onAttendanceMarked, new AttendanceRepository());
+    }
+
+    // Konstruktor używany do wstrzykiwania zależności (np. w testach)
+    public AttendanceManager(Consumer<String> onAttendanceMarked, AttendanceRepository repo) {
+        this.attendanceRepo = repo;
         this.onAttendanceMarked = onAttendanceMarked;
         List<Integer> todays = attendanceRepo.getTodaysAttendanceIds();
         alreadyMarkedToday.addAll(todays);

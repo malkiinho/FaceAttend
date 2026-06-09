@@ -1,0 +1,3 @@
+1. Aby uniknąć oszustwa (np. ktoś podstawia zdjęcie kolegi na telefonie przed kamerę), można wdrożyć mechanizm weryfikujący czy przed kamerą stoi żywa osoba (np. wymaganie mrugnięcia, poruszenia głową).
+2. Zamiast jednej, globalnej listy obecności, dodanie możliwości tworzenia "Przedmiotów" oraz "Grup laboratoryjnych/wykładowych", do których przypisuje się studentów.
+3. Eksport raportów (CSV / Excel / PDF): Możliwość wygenerowania i pobrania listy obecności z danych zajęć lub podsumowania frekwencji dla całego semestru do zewnętrznego pliku. Ułatwiłoby to prowadzącym raportowanie do uczelnianego systemu.
