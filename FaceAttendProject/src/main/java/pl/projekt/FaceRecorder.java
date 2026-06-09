@@ -14,7 +14,7 @@ public class FaceRecorder {
     private final StudentRepository studentRepo;
     private Student currentStudent;
     private int photosToTake = 0;
-    private int totalPhotos = 30; // ilosc zdjec do zrobienia
+    private int totalPhotos = 60; // ilosc zdjec do zrobienia
     private long lastPhotoTime = 0; // ostatni czas zrobienia zdjecia do rate-limitu
 
 // Callback do aktualizacji paska postępu
@@ -77,9 +77,9 @@ public class FaceRecorder {
                 if (progressCallback != null) {
                     double progress = (double) (totalPhotos - photosToTake) / totalPhotos;
                     String message = "Patrz prosto w kamerę...";
-                    if (photosToTake <= 20 && photosToTake > 10) {
+                    if (photosToTake <= 40 && photosToTake > 20) {
                         message = "Lekko obróć głowę w LEWO...";
-                    } else if (photosToTake <= 10 && photosToTake > 0) {
+                    } else if (photosToTake <= 20 && photosToTake > 0) {
                         message = "Lekko obróć głowę w PRAWO...";
                     }
                     progressCallback.accept(progress, message);
