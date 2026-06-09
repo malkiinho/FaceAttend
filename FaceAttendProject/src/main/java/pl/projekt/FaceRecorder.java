@@ -23,7 +23,7 @@ public class FaceRecorder {
     public FaceRecorder(StudentRepository studentRepo, FaceRecognizer faceRecognizer) {
         this.studentRepo = studentRepo;
         this.faceRecognizer = faceRecognizer;
-    }
+    } 
 
 // student - student wprowadzony w RegistrationForm
     public void startSession(Student student, BiConsumer<Double, String> onProgress) {
