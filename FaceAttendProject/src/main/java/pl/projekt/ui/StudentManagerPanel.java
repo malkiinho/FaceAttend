@@ -1,4 +1,8 @@
-package pl.projekt;
+package pl.projekt.ui;
+
+import pl.projekt.model.Student;
+import pl.projekt.database.StudentRepository;
+import pl.projekt.face.FaceTrainer;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -11,7 +15,7 @@ import javafx.scene.layout.VBox;
 
 import java.util.List;
 
-// Klasa reprezentująca panel boczny z zakładką "Zarządzanie", umożliwiający edycję (imienia/nazwiska) 
+// Panel boczny z zakładką "Zarządzanie" – umożliwia edycję (imienia/nazwiska)
 // oraz usuwanie studentów z bazy i systemu.
 public class StudentManagerPanel extends VBox {
 
@@ -86,18 +90,17 @@ public class StudentManagerPanel extends VBox {
         loadData();
     }
 
-    // Metoda ładująca aktualną listę studentów z bazy do tabeli
+    // Ładuje aktualną listę studentów z bazy do tabeli
     public void loadData() {
         List<Student> dbStudents = studentRepo.findAll();
         studentList = FXCollections.observableArrayList(dbStudents);
         table.setItems(studentList);
     }
 
-    // Metoda usuwająca zaznaczonego studenta
+    // Usuwa zaznaczonego studenta z potwierdzeniem
     private void deleteSelected() {
         Student selected = table.getSelectionModel().getSelectedItem();
         if (selected != null) {
-            // Potwierdzenie od użytkownika
             Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
             alert.setTitle("Potwierdzenie usunięcia");
             alert.setHeaderText("Usunąć ucznia " + selected.getName() + " " + selected.getSurname() + "?");
@@ -111,7 +114,6 @@ public class StudentManagerPanel extends VBox {
                     System.out.println("Retrenowanie po usunięciu...");
                     new FaceTrainer().trainModel();
                     camera.getFaceRecognizer().loadModel();
-                    
                 }
             });
         }

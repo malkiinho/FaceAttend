@@ -1,4 +1,4 @@
-package pl.projekt;
+package pl.projekt.model;
 
 public class Student {
     private int id;              // ID (SQL)

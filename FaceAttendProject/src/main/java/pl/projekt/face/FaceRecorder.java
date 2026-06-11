@@ -1,4 +1,7 @@
-package pl.projekt;
+package pl.projekt.face;
+
+import pl.projekt.model.Student;
+import pl.projekt.database.StudentRepository;
 
 import org.opencv.core.Mat;
 import org.opencv.core.MatOfRect;
@@ -17,7 +20,7 @@ public class FaceRecorder {
     private int totalPhotos = 60; // ilosc zdjec do zrobienia
     private long lastPhotoTime = 0; // ostatni czas zrobienia zdjecia do rate-limitu
 
-// Callback do aktualizacji paska postępu
+    // Callback do aktualizacji paska postępu
     private BiConsumer<Double, String> progressCallback;
 
     public FaceRecorder(StudentRepository studentRepo, FaceRecognizer faceRecognizer) {
@@ -25,7 +28,7 @@ public class FaceRecorder {
         this.faceRecognizer = faceRecognizer;
     } 
 
-// student - student wprowadzony w RegistrationForm
+    // Rozpoczyna sesję fotografowania dla danego studenta
     public void startSession(Student student, BiConsumer<Double, String> onProgress) {
         this.currentStudent = student;
         this.photosToTake = totalPhotos;
@@ -33,18 +36,16 @@ public class FaceRecorder {
         this.lastPhotoTime = 0;
     }
 
-    // robi okreslona ilosc zdjec za pomoca SavePhotosService, a na koncu wywoluje metode add() z StudentRepository
-
+    // Wywoływana co klatkę – robi zdjęcia tylko nieznanym twarzom
     public void process(Mat frame, MatOfRect faces) {
-    // Sprawdzamy czy nagrywanie trwa i czy w ogóle są jakieś twarze
+        // Sprawdzamy czy nagrywanie trwa i czy w ogóle są jakieś twarze
         if (photosToTake > 0 && !faces.empty()) {
-        // 1. Filtrujemy listę: zostawiamy tylko twarze, których NIE MA w bazie
+            // 1. Filtrujemy listę: zostawiamy tylko twarze, których NIE MA w bazie
             List<Rect> unknownFaces = new ArrayList<>();
 
             for (Rect rect : faces.toArray()) {
                 Mat faceROI = frame.submat(rect);
                 int id = faceRecognizer.predict(faceROI); // Sprawdzamy czy znamy tę twarz
-
                 faceROI.release();
 
                 if (id == -1) { // -1 oznacza twarz nieznaną
@@ -52,13 +53,13 @@ public class FaceRecorder {
                 }
             }
 
-        //  Jeśli nie ma żadnych nowych twarzy, nic nie rób
+            // Jeśli nie ma żadnych nowych twarzy, nic nie rób
             if (unknownFaces.isEmpty()) return;
 
-        // Z nieznanych twarzy wybierz największą (najbliższą)
+            // Z nieznanych twarzy wybierz największą (najbliższą)
             Rect bestRect = findLargestInList(unknownFaces);
 
-        // Sprawdzamy czas (opóźnienie między zdjęciami 200ms)
+            // Sprawdzamy czas (opóźnienie między zdjęciami 200ms)
             long currentTime = System.currentTimeMillis();
             if (currentTime - lastPhotoTime < 200) {
                 return;
@@ -66,13 +67,13 @@ public class FaceRecorder {
             lastPhotoTime = currentTime;
 
             if (bestRect != null) {
-            // Wycinamy tylko tę wybraną twarz
+                // Wycinamy tylko tę wybraną twarz
                 Mat faceROI = frame.submat(bestRect);
 
-            // Zapisujemy zdjęcie
+                // Zapisujemy zdjęcie
                 savePhoto.saveFace(faceROI, currentStudent.getStudentIndex(), photosToTake);
 
-            // Aktualizacja postępu i powiadomień
+                // Aktualizacja postępu i powiadomień
                 photosToTake--;
                 if (progressCallback != null) {
                     double progress = (double) (totalPhotos - photosToTake) / totalPhotos;
@@ -85,14 +86,12 @@ public class FaceRecorder {
                     progressCallback.accept(progress, message);
                 }
     
-            // Finalizacja 
+                // Finalizacja – dodaj studenta do DB i przetrenuj model
                 if (photosToTake == 0) {
                     studentRepo.add(currentStudent);
-                    new FaceTrainer().trainModel(); // od razu trenujemy model po dodaniu nowej twarzy
-                    faceRecognizer.loadModel(); //odswiezamy modul rozpoznawania studentow
-//
+                    new FaceTrainer().trainModel();
+                    faceRecognizer.loadModel();
                     faceRecognizer.refreshStudentCache();
-//
                     System.out.println("[RECORDER] Rejestracja zakończona dla: " + currentStudent.getName());
                 }
                 faceROI.release();
@@ -100,9 +99,7 @@ public class FaceRecorder {
         }
     }
 
-
-// Pomocnicza metoda szukająca największego prostokąta (najbliższej twarzy)
-
+    // Pomocnicza metoda szukająca największego prostokąta (najbliższej twarzy)
     private Rect findLargestInList(List<Rect> faces) {
         Rect largest = null;
         for (Rect rect : faces) {

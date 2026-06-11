@@ -1,4 +1,7 @@
 package pl.projekt;
+
+import pl.projekt.ui.Camera;
+
 import org.bytedeco.javacpp.Loader;
 import org.bytedeco.opencv.opencv_java;
 
@@ -9,10 +12,10 @@ public class Main {
 
         Loader.load(opencv_java.class);
 
-       // DataCleanupService.clearAllData();
+        // DataCleanupService.clearAllData(); // Odkomentuj tylko podczas resetowania danych
 
         System.out.println("Inicjalizacja systemu FaceAttend...");
-        // Uruchomienie aplikacji JavaFX z klasą CameraApp
+        // Uruchomienie aplikacji JavaFX
         Application.launch(Camera.class, args);  
     } 
 }
