@@ -1,4 +1,4 @@
-package pl.projekt;
+package pl.projekt.face;
 
 import org.opencv.core.*;
 import org.opencv.imgproc.Imgproc;

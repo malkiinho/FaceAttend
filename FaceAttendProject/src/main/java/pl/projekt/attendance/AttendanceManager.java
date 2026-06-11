@@ -1,4 +1,7 @@
-package pl.projekt;
+package pl.projekt.attendance;
+
+import pl.projekt.model.Student;
+import pl.projekt.database.AttendanceRepository;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -9,16 +12,16 @@ import java.util.function.Consumer;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
-// Klasa odpowiedzialna za zarządzanie frekwencją w tle - zlicza pojawienia się 
+// Klasa odpowiedzialna za zarządzanie frekwencją w tle – zlicza pojawienia się
 // twarzy na kolejnych klatkach i po przekroczeniu progu rejestruje obecność.
 public class AttendanceManager {
     private AttendanceRepository attendanceRepo = new AttendanceRepository();
-    // kluczem jest ID z bazy danych
+    // Kluczem jest ID z bazy danych
     private Set<Integer> alreadyMarkedToday = new HashSet<>();
-    // Licznik udanych wykryć z rzędu dla każdego rozpoznanego ID z bazy
+    // Licznik udanych wykryć z rzędu dla każdego rozpoznanego ID
     private Map<Integer, Integer> detectionCounts = new HashMap<>();
     
-    // Callback do GUI, gdy obecność zostanie dodana (zwraca pełne dane String np. imię i godzinę)
+    // Callback do GUI, gdy obecność zostanie dodana
     private Consumer<String> onAttendanceMarked;
 
     // Konstruktor główny używany przez aplikację
@@ -34,16 +37,16 @@ public class AttendanceManager {
         alreadyMarkedToday.addAll(todays);
     }
 
-    // Metoda zwracająca całkowitą ilość wpisanych dzisiaj studentów
+    // Zwraca całkowitą liczbę zarejestrowanych dzisiaj studentów
     public int getPresentCount() {
         return alreadyMarkedToday.size();
     }
 
-    // Wywoływane co każdą klatkę z listą studentów, których widać na ekranie i są rozpoznani!
+    // Wywoływana co klatkę z listą rozpoznanych studentów
     public void processDetections(List<Student> recognizedInFrame) {
         Set<Integer> currentFrameIds = new HashSet<>();
 
-        // Zwiększamy liczniki dla osób w klatce
+        // Zwiększamy liczniki dla osób widocznych w klatce
         for (Student s : recognizedInFrame) {
             int studentId = s.getId();
             currentFrameIds.add(studentId);
@@ -55,11 +58,9 @@ public class AttendanceManager {
             int count = detectionCounts.getOrDefault(studentId, 0) + 1;
             detectionCounts.put(studentId, count);
 
-            // Jeśli system zobaczył kogoś 10 razy z rzędu w krótkim czasie
+            // Jeśli system zobaczył kogoś 10 razy z rzędu
             if (count >= 10) {
-                // Rejestrujemy w SQL
                 attendanceRepo.addAttendance(studentId);
-                
                 alreadyMarkedToday.add(studentId);
                 
                 // Formatujemy stringa do GUI (godzina wejścia)
@@ -67,18 +68,17 @@ public class AttendanceManager {
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
                 String logMessage = "✅ " + s.getName() + " " + s.getSurname() + " (" + now.format(formatter) + ")";
                 
-                // Informujemy interfejs
                 if (onAttendanceMarked != null) {
                     onAttendanceMarked.accept(logMessage);
                 }
             }
         }
 
-        // Usuwamy / zerujemy z mapy licznika wszystkich, których NIE MA w obecnej klatce
+        // Zerujemy liczniki wszystkich, których NIE MA w obecnej klatce
         detectionCounts.keySet().removeIf(id -> !currentFrameIds.contains(id));
     }
 
-    // Czyszczenie pamięci podręcznej pozwalające na ponowną rejestrację po użyciu GUI
+    // Czyszczenie pamięci podręcznej – pozwala na ponowną rejestrację po użyciu GUI
     public void clearCache() {
         alreadyMarkedToday.clear();
         detectionCounts.clear();

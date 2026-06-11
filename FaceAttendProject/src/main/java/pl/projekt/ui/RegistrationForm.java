@@ -1,4 +1,7 @@
-package pl.projekt;
+package pl.projekt.ui;
+
+import pl.projekt.model.Student;
+import pl.projekt.database.StudentRepository;
 
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -7,11 +10,11 @@ import javafx.scene.layout.VBox;
 
 public class RegistrationForm extends VBox {
 
-    private TextField nameField = new TextField();
-    private TextField surnameField = new TextField();
-    private TextField indexField = new TextField();
-    private Button btnAdd = new Button("Zarejestruj i zrób zdjęcia");
-    private Label statusLabel = new Label("Status: Gotowy");
+    private TextField nameField     = new TextField();
+    private TextField surnameField  = new TextField();
+    private TextField indexField    = new TextField();
+    private Button btnAdd           = new Button("Zarejestruj i zrób zdjęcia");
+    private Label statusLabel       = new Label("Status: Gotowy");
     private ProgressBar progressBar = new ProgressBar(0);
     private StudentRepository studentRepo = new StudentRepository();
     private Camera cameraApp;
@@ -46,9 +49,9 @@ public class RegistrationForm extends VBox {
     }
 
     private void handleRegistration() {
-        String name = nameField.getText();
+        String name    = nameField.getText();
         String surname = surnameField.getText();
-        String index = indexField.getText();
+        String index   = indexField.getText();
 
         // 1. Walidacja pól
         if (index.isEmpty() || name.isEmpty() || surname.isEmpty()) {
@@ -57,7 +60,7 @@ public class RegistrationForm extends VBox {
             return;
         }
 
-        // 2. SPRAWDZENIE CZY INDEKS ISTNIEJE
+        // 2. Sprawdzenie czy indeks istnieje
         if (studentRepo.existsByIndex(index)) {
             statusLabel.setText("BŁĄD: Student o indeksie " + index + " już istnieje!");
             statusLabel.setStyle("-fx-text-fill: red;");
@@ -71,9 +74,7 @@ public class RegistrationForm extends VBox {
         Student newStudent = new Student(index, name, surname);
 
         // 3. Uruchomienie sesji nagrywania twarzy przez FaceRecorder
-        // Przekazujemy callback (lambdę), która zaktualizuje UI
         cameraApp.getFaceRecorder().startSession(newStudent, (progress, message) -> {
-
             Platform.runLater(() -> {
                 progressBar.setProgress(progress);
                 if (progress >= 1.0) {

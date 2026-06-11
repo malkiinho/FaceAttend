@@ -1,11 +1,13 @@
-package pl.projekt;
+package pl.projekt.database;
+
+import pl.projekt.model.Student;
 
 import java.sql.*;
 import java.util.ArrayList;
-import java.util.List;
-import java.io.File;
-import java.util.Map;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.io.File;
 
 public class StudentRepository {
 
@@ -81,7 +83,7 @@ public class StudentRepository {
         }
     }
 
-    // sprawdza czy w bazie istnieje rekord o podanym indeksie
+    // Sprawdza czy w bazie istnieje rekord o podanym indeksie
     public boolean existsByIndex(String index) {
         String sql = "SELECT COUNT(*) FROM students WHERE student_index = ?";
         try (Connection conn = DataBaseConnection.connect();
@@ -90,7 +92,7 @@ public class StudentRepository {
             pstmt.setString(1, index);
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
-                    return rs.getInt(1) > 0; // Zwróci true, jeśli licznik > 0
+                    return rs.getInt(1) > 0;
                 }
             }
         } catch (SQLException e) {
@@ -99,8 +101,7 @@ public class StudentRepository {
         return false;
     }
 
-
-    // 
+    // Zwraca mapę <indeks_studenta (int), Student> – używane przez FaceRecognizer (LBPH)
     public Map<Integer, Student> findAllAsMap() {
         Map<Integer, Student> students = new HashMap<>();
         String query = "SELECT id, name, surname, student_index FROM students";
@@ -128,7 +129,7 @@ public class StudentRepository {
         return students;
     }
 
-    // 
+    // Usuwa studenta z bazy oraz folder ze zdjęciami treningowymi
     public void deleteStudent(int id, String studentIndex) {
         String sql = "DELETE FROM students WHERE id = ?";
         try (Connection conn = DataBaseConnection.connect();

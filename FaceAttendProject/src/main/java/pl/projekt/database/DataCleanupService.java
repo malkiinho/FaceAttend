@@ -1,4 +1,4 @@
-package pl.projekt;
+package pl.projekt.database;
 
 import java.io.File;
 import java.sql.Connection;
@@ -6,35 +6,34 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 public class DataCleanupService {
-// Stałe ścieżki
+
+    // Stałe ścieżki
     private static final String TRAINING_PATH = "FaceAttendProject/data/training";
-    private static final String MODEL_PATH = "FaceAttendProject/src/main/resources/model.xml";
+    private static final String MODEL_PATH     = "FaceAttendProject/src/main/resources/model.xml";
 
     // Główna metoda czyszcząca wszystko: DB, zdjęcia i model XML.
-
     public static void clearAllData() {
         System.out.println("[CLEANUP] Rozpoczynam procedurę pełnego resetu danych...");
 
-    // 1. Czyszczenie Bazy Danych
+        // 1. Czyszczenie Bazy Danych
         clearDatabase();
     
-    // 2. Czyszczenie plików treningowych
+        // 2. Czyszczenie plików treningowych
         clearTrainingDirectory(TRAINING_PATH);
 
-    // 3. Usuwanie modelu
+        // 3. Usuwanie modelu
         deleteModelFile();
         System.out.println("[CLEANUP] System został przywrócony do stanu fabrycznego.");
     }
 
     private static void clearDatabase() {
-        String deleteAttendance = "DELETE FROM attendance";
-        String deleteStudents = "DELETE FROM students";
-        String resetAiStudents = "ALTER TABLE students AUTO_INCREMENT = 1";
+        String deleteAttendance  = "DELETE FROM attendance";
+        String deleteStudents    = "DELETE FROM students";
+        String resetAiStudents   = "ALTER TABLE students AUTO_INCREMENT = 1";
         String resetAiAttendance = "ALTER TABLE attendance AUTO_INCREMENT = 1";
 
         try (Connection conn = DataBaseConnection.connect();
-
-            Statement stmt = conn.createStatement()) {
+             Statement stmt = conn.createStatement()) {
 
                 stmt.executeUpdate(deleteAttendance);
                 stmt.executeUpdate(deleteStudents);
@@ -68,10 +67,9 @@ public class DataCleanupService {
         if (folders != null) {
             for (File folder : folders) {
                 if (folder.isDirectory()) {    
-                // Usuwamy pliki wewnątrz (zdjęcia)
+                    // Usuwamy pliki wewnątrz (zdjęcia)
                     File[] files = folder.listFiles();
-
-                    if (files != null){
+                    if (files != null) {
                         for (File f : files) f.delete();
                     }
                     // Usuwamy folder studenta

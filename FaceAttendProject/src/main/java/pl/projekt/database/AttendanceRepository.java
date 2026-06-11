@@ -1,4 +1,4 @@
-package pl.projekt;
+package pl.projekt.database;
 
 import java.sql.*;
 import java.text.SimpleDateFormat;
@@ -6,7 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AttendanceRepository {
-// Metoda tworząca tabelę obecności
+
+    // Metoda tworząca tabelę obecności
     public void initTable() {
         String sql = "CREATE TABLE IF NOT EXISTS attendance ("
                    + " id INT AUTO_INCREMENT PRIMARY KEY,"
@@ -26,15 +27,13 @@ public class AttendanceRepository {
         }
     }
 
-// Metoda zapisująca nową obecność
+    // Metoda zapisująca nową obecność (max jedna na studenta na dzień)
     public void addAttendance(int studentId) {
-
-        String checkSql = "SELECT id FROM attendance WHERE student_id = ? " + "AND DATE(arrival_time) = CURRENT_DATE";
-
+        String checkSql  = "SELECT id FROM attendance WHERE student_id = ? AND DATE(arrival_time) = CURRENT_DATE";
         String insertSql = "INSERT INTO attendance (student_id) VALUES (?)";
 
         try (Connection conn = DataBaseConnection.connect()) {
-        // 1. Sprawdzenie
+            // 1. Sprawdzenie czy wpis już istnieje
             try (PreparedStatement pstmtCheck = conn.prepareStatement(checkSql)) {
                 pstmtCheck.setInt(1, studentId);
                 ResultSet rs = pstmtCheck.executeQuery();
@@ -45,7 +44,7 @@ public class AttendanceRepository {
                 }
             }
 
-        // 2. Jeśli nie ma wpisu - dodajemy
+            // 2. Jeśli nie ma wpisu - dodajemy
             try (PreparedStatement pstmtInsert = conn.prepareStatement(insertSql)) {
                 pstmtInsert.setInt(1, studentId);
                 pstmtInsert.executeUpdate();
@@ -56,7 +55,7 @@ public class AttendanceRepository {
         }
     }
 
-// Metoda do czyszczenia dzisiejszych obecności z bazy
+    // Metoda do czyszczenia dzisiejszych obecności z bazy
     public void clearTodaysAttendance() {
         String sql = "DELETE FROM attendance WHERE DATE(arrival_time) = CURRENT_DATE";
         try (Connection conn = DataBaseConnection.connect();
@@ -68,6 +67,7 @@ public class AttendanceRepository {
         }
     }
 
+    // Zwraca listę ID studentów zarejestrowanych dzisiaj
     public List<Integer> getTodaysAttendanceIds() {
         List<Integer> ids = new ArrayList<>();
         String sql = "SELECT student_id FROM attendance WHERE DATE(arrival_time) = CURRENT_DATE";
@@ -83,6 +83,7 @@ public class AttendanceRepository {
         return ids;
     }
 
+    // Zwraca sformatowane wpisy obecności z dzisiaj do wyświetlenia w UI
     public List<String> getTodaysAttendanceLog() {
         List<String> log = new ArrayList<>();
         String sql = "SELECT s.name, s.surname, a.arrival_time " +

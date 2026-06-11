@@ -1,11 +1,13 @@
-package pl.projekt;
+package pl.projekt.attendance;
+
+import pl.projekt.model.Student;
+import pl.projekt.database.AttendanceRepository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Collections;
@@ -31,7 +33,7 @@ class AttendanceManagerTest {
         // Zwraca pustą listę obecnych z bazy
         when(attendanceRepository.getTodaysAttendanceIds()).thenReturn(Collections.emptyList());
         
-        // Inicjujemy menedżera używając nowego konstruktora, od razu wstrzykując mocka!
+        // Inicjujemy menedżera używając konstruktora wstrzykiwania zależności (DI)
         attendanceManager = new AttendanceManager(onAttendanceMarked, attendanceRepository);
     }
 
@@ -112,7 +114,7 @@ class AttendanceManagerTest {
         }
 
         // then
-        // Łącznie był widziany 10 razy, ale ciągłość została zerwana, więc nie powinno zaliczyć
+        // Łącznie był widziany 10 razy, ale ciągłość została zerwana – nie powinno zaliczyć
         verify(attendanceRepository, never()).addAttendance(1);
         assertEquals(0, attendanceManager.getPresentCount());
     }
