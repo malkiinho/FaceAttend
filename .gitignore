@@ -1,3 +1,8 @@
+# Dane dostepowe do bazy danych 
+
+# src/main/resources/config.properties
+
+
 # Folder z wynikami kompilacji
 target/
 
