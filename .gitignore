@@ -7,6 +7,6 @@
 target/
 
 # Pliki binarne
-*.class
+*.class 
 *.png
 *.jpg
