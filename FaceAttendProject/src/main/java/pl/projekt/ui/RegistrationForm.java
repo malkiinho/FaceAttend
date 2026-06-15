@@ -91,5 +91,13 @@ public class RegistrationForm extends VBox {
         nameField.clear();
         surnameField.clear();
         indexField.clear();
+        
+        // Resetowanie paska postępu i statusu po 2 sekundach
+        javafx.animation.PauseTransition delay = new javafx.animation.PauseTransition(javafx.util.Duration.seconds(2));
+        delay.setOnFinished(e -> {
+            progressBar.setProgress(0);
+            statusLabel.setText("Status: Gotowy");
+        });
+        delay.play();
     }
 }
