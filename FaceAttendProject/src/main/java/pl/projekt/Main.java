@@ -12,7 +12,7 @@ public class Main {
 
         Loader.load(opencv_java.class);
 
-        // DataCleanupService.clearAllData(); // Odkomentuj tylko podczas resetowania danych
+        // DataCleanupService.clearAllData();
 
         System.out.println("Inicjalizacja systemu FaceAttend...");
         // Uruchomienie aplikacji JavaFX

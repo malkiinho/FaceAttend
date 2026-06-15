@@ -1,1 +1,42 @@
 // ewentualne uwagi i instrukcje 
+
+Podsumowanie Techniczne Systemu FaceAttend
+Poniżej znajduje się szczegółowe podsumowanie architektury, wykorzystanych algorytmów sztucznej inteligencji, progów pewności oraz struktury bazy danych w Twoim projekcie.
+
+1. Wykorzystane Algorytmy
+System opiera się o bibliotekę OpenCV oraz dodatkowe modele uczenia maszynowego:
+
+Detekcja Twarzy (Face Detection): Wykorzystywany jest nowoczesny model YuNet (wersja face_detection_yunet_2023mar.onnx). Jest to lekka i bardzo szybka sieć neuronowa oparta o architekturę CNN, zaprojektowana specjalnie do detekcji twarzy w czasie rzeczywistym.
+Rozpoznawanie Twarzy (Face Recognition): Zastosowano algorytm LBPH (Local Binary Patterns Histograms). Jest to jeden z najpopularniejszych klasycznych algorytmów do identyfikacji twarzy, który jest odporny na zmiany oświetlenia, ponieważ analizuje lokalne struktury obrazu zamiast całych kształtów na raz.
+2. Progi Pewności (Thresholds)
+W systemie zdefiniowano restrykcyjne progi, aby zminimalizować ryzyko błędnych rozpoznań:
+
+Detektor YuNet:
+Score Threshold: 0.9 (90%) - model musi być w 90% pewny, że wykryty obiekt to twarz, aby w ogóle przekazać go do dalszej analizy.
+NMS Threshold (Non-Maximum Suppression): 0.3 - parametr służący do redukcji nakładających się na siebie ramek (tzw. bounding boxes) wokół tej samej twarzy.
+Rozpoznawanie LBPH:
+Confidence Threshold: 75.0. Uwaga: w algorytmie LBPH wartość confidence mierzy dystans (różnicę) między badaną twarzą a wzorcem. Im wartość jest mniejsza, tym pewniejsze dopasowanie. Wymagany wynik musi być poniżej 75.0, aby student został rozpoznany. W przeciwnym razie twarz uznawana jest za "Nieznaną" (zwracane ID: -1).
+3. Przetwarzanie i Gromadzenie Danych (Zdjęcia)
+Aby wytrenować system dla każdego studenta, zbierany jest zbiór uczący w odpowiednim formacie:
+
+Ilość zdjęć: System wykonuje dokładnie 60 zdjęć treningowych podczas procesu rejestracji ucznia.
+Rate-Limiting: Zaimplementowano opóźnienie 200 ms między kolejnymi zdjęciami, dzięki czemu 60 klatek zbieranych jest przez okres kilkunastu sekund. Wymusza to na użytkowniku drobne ruchy głową (prawo/lewo), co znacznie polepsza jakość późniejszego rozpoznawania.
+Skalowanie i format: Każde zdjęcie przed zapisem/treningiem jest konwertowane do skali szarości (wymóg LBPH) oraz sztywno skalowane do rozmiaru 100x100 pikseli.
+Struktura plików: Zdjęcia są zapisywane w katalogu FaceAttendProject/data/training/[INDEKS_STUDENTA]. Z nich kompilowany jest finalny plik z wagami sieci: model.xml zapisywany w resources.
+4. Baza Danych (MySQL / SQL)
+System wykorzystuje relacyjną bazę danych do trwałego przechowywania informacji o uczniach i ich obecności. Co ciekawe, na start aplikacji tabela studentów ładowana jest do RAM-u (HashMap), co drastycznie przyspiesza proces rozpoznawania.
+
+Tabela students
+Przechowuje dane o zarejestrowanych uczniach.
+
+id: INT (Klucz główny, AUTO_INCREMENT)
+student_index: VARCHAR(20) (Zabezpieczony jako UNIQUE, nie pozwala na duplikaty)
+name: VARCHAR(255)
+surname: VARCHAR(255)
+created_at: TIMESTAMP (Czas rejestracji)
+Tabela attendance
+Przechowuje dziennik obecności zarejestrowanych z kamery.
+
+id: INT (Klucz główny, AUTO_INCREMENT)
+student_id: INT (Klucz obcy powiązany z students.id. Reguła ON DELETE CASCADE oznacza, że usunięcie studenta usunie też historię jego obecności)
+arrival_time: TIMESTAMP (Czas wykrycia, generowany automatycznie na CURRENT_TIMESTAMP)
